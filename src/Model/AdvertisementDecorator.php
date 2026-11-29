@@ -74,7 +74,7 @@ class AdvertisementDecorator extends Extension
             $file = "";
             $customJavascript = Config::inst()->get(AdvertisementDecorator::class, "use_custom_javascript");
             if ($customJavascript) {
-                $file = project()."/client/javascript/AdvertisementsExecutive.js";
+                $file = "app/client/javascript/AdvertisementsExecutive.js";
             } elseif ($alternativeFileLocation) {
                 $file = $alternativeFileLocation;
             }
@@ -335,7 +335,6 @@ class AdvertisementDecorator extends Extension
 
     public function onBeforeWrite()
     {
-        parent::onBeforeWrite();
         $bt = defined('DB::USE_ANSI_SQL') ? "\"" : "`";
         if ($this->classHasAdvertisements($this->owner->ClassName)) {
             $objects = array(0 => 0);
