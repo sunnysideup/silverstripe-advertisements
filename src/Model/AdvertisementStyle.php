@@ -18,18 +18,18 @@ class AdvertisementStyle extends DataObject
 {
     private static $table_name = 'AdvertisementStyle';
 
-    private static $db = array(
+    private static $db = [
         "Title" => "Varchar(100)",
         "FileLocation" => "Varchar(100)"
-    );
+    ];
 
-    private static $has_many = array(
+    private static $has_many = [
         "Parent" => SiteTree::class
-    );
+    ];
 
-    private static $array_of_js_file_options = array();
+    private static $array_of_js_file_options = [];
 
-    private static $fx = array(
+    private static $fx = [
         "blindX",
         "blindY",
         "blindZ",
@@ -58,7 +58,7 @@ class AdvertisementStyle extends DataObject
         "uncover",
         "wipe",
         "zoom"
-    );
+    ];
 
     public function requireDefaultRecords()
     {
@@ -68,7 +68,7 @@ class AdvertisementStyle extends DataObject
                 if (count($a)) {
                     foreach ($a as $k => $v) {
                         if (!AdvertisementStyle::get()->where("Title = '".$k."' OR FileLocation = '".$v."'")->First()) {
-                            $o = new AdvertisementStyle();
+                            $o = AdvertisementStyle::create();
                             $o->Title = $k;
                             $o->FileLocation = $v;
                             $o->write();

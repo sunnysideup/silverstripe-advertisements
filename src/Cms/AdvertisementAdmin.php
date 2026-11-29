@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Sunnysideup\Advertisements\Cms;
 
 use Sunnysideup\Advertisements\Model\Advertisement;
@@ -14,7 +16,7 @@ class AdvertisementAdmin extends ModelAdmin
 {
     public $showImportForm = false;
 
-    private static $managed_models = array(Advertisement::class);
+    private static $managed_models = [Advertisement::class];
 
     private static $url_segment = 'ads';
 

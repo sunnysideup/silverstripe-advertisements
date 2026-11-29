@@ -17,7 +17,6 @@ use SilverStripe\ORM\DB;
 use Sunnysideup\Advertisements\Model\AdvertisementDecorator;
 use SilverStripe\Core\Convert;
 use SilverStripe\ORM\DataObject;
-use Sunnysideup\Advertisements\Control\AdvertisementController;
 use Sunnysideup\DataobjectSorter\DataObjectSorterController;
 /* *
  *@author nicolaas[at] sunnysideup.co.nz
@@ -70,7 +69,7 @@ class Advertisement extends DataObject
      */
     public static function recommended_image_size_statement()
     {
-        $array = array();
+        $array = [];
         if (Config::inst()->get(Advertisement::class, "width")) {
             $array[] = "width = ".Config::inst()->get(Advertisement::class, "width")."px";
         }
@@ -78,55 +77,54 @@ class Advertisement extends DataObject
             $array[] = "height = ".Config::inst()->get(Advertisement::class, "height")."px";
         }
         $count = count($array);
-        if ($count == 0) {
+        if ($count === 0) {
             return _t("Advertisement.NO_RECOMMENDED_SIZE_HAS_BEEN_SET", "No recommeded image size has been set.");
-        } else {
-            return _t("Advertisement.RECOMMENDED_SIZE", "Recommended Size").": ".implode(" "._t("Advertisement.AND", "and")." ", $array).".";
         }
+        return _t("Advertisement.RECOMMENDED_SIZE", "Recommended Size").": ".implode(" "._t("Advertisement.AND", "and")." ", $array).".";
     }
 
 
-    private static $db = array(
+    private static $db = [
         "Title" => "Varchar(255)",
         "ExternalLink" => "Varchar(150)",
         "Description" => "Text",
         "Sort" => "Int"
-    );
+    ];
 
-    private static $has_one = array(
+    private static $has_one = [
         "AdvertisementImage" => Image::class,
         "LinkedPage" => SiteTree::class,
         "AdditionalImage" => Image::class
-    );
+    ];
 
-    private static $belongs_many_many = array(
+    private static $belongs_many_many = [
         "Parents" => SiteTree::class,
-    );
+    ];
 
-    private static $casting = array(
+    private static $casting = [
         "FullTitle" => "HTMLText",
         "Link" => "Varchar",
         "GroupID" => "Int"
-    );
+    ];
 
-    private static $defaults = array(
+    private static $defaults = [
         "Sort" => 1000
-    );
+    ];
 
-    private static $default_sort = "\"Sort\" ASC, \"Title\" ASC";
+    private static $default_sort = '"Sort" ASC, "Title" ASC';
 
-    private static $searchable_fields = array(
+    private static $searchable_fields = [
         "Title" => "PartialMatchFilter"
-    );
+    ];
 
     private static $singular_name = "Advertisement";
 
     private static $plural_name = "Advertisements";
 
-    private static $summary_fields = array(
+    private static $summary_fields = [
         "FullTitle" => "Image",
         "Link" => "Link"
-    );
+    ];
 
 
     /**
@@ -233,7 +231,8 @@ class Advertisement extends DataObject
         }
 
         $fields->addFieldToTab("Root.Main", ReadonlyField::create("Link", 'Calculated Link'));
-        $fields->addFieldToTab("Root.Main", $mainImageField = new UploadField($name = "AdvertisementImage", $title = $this->i18n_singular_name()));
+        $fields->addFieldToTab("Root.Main", $mainImageField = UploadField::create($name = "AdvertisementImage", $title = $this->i18n_singular_name()));
+
         $mainImageField->setDescription(self::recommended_image_size_statement());
         $fields->addFieldToTab(
             "Root.Main",
@@ -259,7 +258,7 @@ class Advertisement extends DataObject
         }
         $fields->addFieldToTab(
             "Root.OptionalLink",
-            $externalLinkField = new TextField($name = "ExternalLink", $title = _t("Advertisement.GETCMSFIELDSEXTERNALLINK", "link to external site"))
+            $externalLinkField = TextField::create($name = "ExternalLink", $title = _t("Advertisement.GETCMSFIELDSEXTERNALLINK", "link to external site"))
         );
         $externalLinkField->setDescription(_t("Advertisement.GETCMSFIELDSEXTERNALLINK_EXPLANATION", "(e.g. http://www.wikipedia.org) - this will override an internal link"));
         $fields->addFieldToTab("Root.OptionalLink", TreeDropdownField::create($name = "LinkedPageID", $title = _t("Advertisement.GETCMSFIELDSEXTERNALLINKID", "link to a page on this website"), $sourceObject = SiteTree::class));
@@ -280,12 +279,12 @@ class Advertisement extends DataObject
         return $fields;
     }
 
-    public function onBeforeWrite()
+    protected function onBeforeWrite()
     {
         parent::onBeforeWrite();
         if (! $this->Sort) {
             $defaults = $this->Config()->get("defaults");
-            $this->Sort = isset($defaults["Sort"]) ? $defaults["Sort"] : 0;
+            $this->Sort = $defaults["Sort"] ?? 0;
         }
     }
 
@@ -310,11 +309,7 @@ class Advertisement extends DataObject
         } elseif (is_array($exc) && count($exc)) {
             $string = fn ($obj) => !in_array($obj->class, $exc);
         }
-        if (isset($string)) {
-            return $string;
-        } else {
-            return false;
-        }
+        return $string ?? false;
     }
 
     public function Image()

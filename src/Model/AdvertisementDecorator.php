@@ -2,7 +2,6 @@
 
 namespace Sunnysideup\Advertisements\Model;
 
-use Sunnysideup\DataobjectSorter\DataObjectSorterDOD;
 use Sunnysideup\DataobjectSorter\DataObjectSorterController;
 
 
@@ -50,7 +49,7 @@ class AdvertisementDecorator extends Extension
      * see yml files for example
      * @var Array
      */
-    private static $alternative_javascript_file_array = array();
+    private static $alternative_javascript_file_array = [];
 
     /**
      * load an alternative collection of JS file to power your
@@ -86,40 +85,40 @@ class AdvertisementDecorator extends Extension
         }
     }
 
-    private static $db = array(
+    private static $db = [
         "UseParentAdvertisements" => "Boolean"
-    );
+    ];
 
-    private static $has_one = array(
+    private static $has_one = [
         "AdvertisementsFolder" => Folder::class,
         "AdvertisementStyle" => AdvertisementStyle::class
-    );
+    ];
 
-    private static $many_many = array(
+    private static $many_many = [
         "Advertisements" => Advertisement::class
-    );
+    ];
 
     private static $use_custom_javascript = false;
 
-    private static $page_classes_without_advertisements = array();
+    private static $page_classes_without_advertisements = [];
 
     private static $specific_name_for_advertisements = "Advertisements";
 
-    private static $page_classes_with_advertisements = array();
+    private static $page_classes_with_advertisements = [];
 
     private static $advertisements_dos = null;
 
     public function updateCMSFields(FieldList $fields)
     {
-        if ($this->classHasAdvertisements($this->owner->ClassName)  && $this->owner->exists()) {
+        if ($this->classHasAdvertisements($this->getOwner()->ClassName)  && $this->getOwner()->exists()) {
             $tabName = $this->MyTabName();
             //advertisements shown...
-            if(! $this->owner->UseParentAdvertisements) {
+            if(! $this->getOwner()->UseParentAdvertisements) {
                 $where = '1 = 1';
-                if ($this->owner->AdvertisementsFolderID) {
-                    $images = Image::get()->filter("ParentID", $this->owner->AdvertisementsFolderID);
+                if ($this->getOwner()->AdvertisementsFolderID) {
+                    $images = Image::get()->filter(["ParentID" => $this->getOwner()->AdvertisementsFolderID]);
                     if ($images->count()) {
-                        $where = "\"AdvertisementImageID\" IN (".implode(",", $images->column("ID")).")";
+                        $where = '"AdvertisementImageID" IN ('.implode(",", $images->column("ID")).")";
                     } else {
                         $where = " 1 = 2";
                     }
@@ -150,11 +149,11 @@ class AdvertisementDecorator extends Extension
                 );
 
                 //$advertisementsCount = DB::query("SELECT COUNT(ID) FROM \"Advertisement\" $whereDB ;")->value();
-                $advertisements = $this->owner->Advertisements()->where($where);
+                $advertisements = $this->getOwner()->Advertisements()->where($where);
                 $txt = sprintf(_t("AdvertisementDecorator.ACTUAL", 'Current %1$s Shown'), Config::inst()->get(Advertisement::class, "plural_name"));
                 $fields->addFieldToTab($tabName, $this->MyHeaderField($txt));
                 $txt = sprintf(_t("AdvertisementDecorator.SELECT", 'Select %1$s to show ... '), Config::inst()->get(Advertisement::class, "plural_name"));
-                $advertisementsGridField = new GridField('AdvertisementsList', $txt, $this->owner->Advertisements(), $config = GridFieldConfig_RelationEditor::create());
+                $advertisementsGridField = GridField::create('AdvertisementsList', $txt, $this->getOwner()->Advertisements(), $config = GridFieldConfig_RelationEditor::create());
                 $config->removeComponentsByType(
                     [
                         GridFieldAddNewButton::class,
@@ -166,19 +165,19 @@ class AdvertisementDecorator extends Extension
                 $fields->addFieldToTab($tabName, $advertisementsGridField);
                 if (Config::inst()->get(Advertisement::class, "resize_images") == 'no') {
                     $totalSize = 0;
-                    foreach ($this->owner->Advertisements() as $advertisement) {
+                    foreach ($this->getOwner()->Advertisements() as $advertisement) {
                         $totalSize += $advertisement->AdvertisementImage()->getAbsoluteSize();
                     }
                     $seconds = round(($totalSize + 1) / 524288)    ;
-                    $fields->addFieldToTab($tabName, new LiteralField("TotalSize", '<p><em>Total download size: '.File::format_size($totalSize).', good reception 3G network download time less than ~'.($seconds+1).' seconds.</em></p>'));
+                    $fields->addFieldToTab($tabName, LiteralField::create("TotalSize", '<p><em>Total download size: '.File::format_size($totalSize).', good reception 3G network download time less than ~'.($seconds+1).' seconds.</em></p>'));
                 }
                 if (class_exists(DataObjectSorterController::class)) {
-                    $shownAdvertisements = $this->owner->getManyManyComponents('Advertisements');
+                    $shownAdvertisements = $this->getOwner()->getManyManyComponents('Advertisements');
                     if ($shownAdvertisements) {
                         $array = $shownAdvertisements->column("ID");
                         $idString = implode(",", $array);
                         $link = DataObjectSorterController::popup_link(Advertisement::class, $filterField = "ID", $filterValue = $idString, $linkText = "Sort ".Config::inst()->get(Advertisement::class, "plural_name"), $titleField = "FullTitle");
-                        $fields->addFieldToTab($tabName, new LiteralField("AdvertisementsSorter", $link));
+                        $fields->addFieldToTab($tabName, LiteralField::create("AdvertisementsSorter", $link));
                     }
                 }
                 if ($advertisements->count()) {
@@ -189,12 +188,12 @@ class AdvertisementDecorator extends Extension
                         Config::inst()->get(Advertisement::class, "plural_name"),
                         Config::inst()->get(AdvertisementAdmin::class, "menu_title")
                     );
-                    $fields->addFieldToTab($tabName, new LiteralField("AdvertisementsHowToCreate", $txt));
+                    $fields->addFieldToTab($tabName, LiteralField::create("AdvertisementsHowToCreate", $txt));
                 }
             }
             if ($parent = $this->advertisementParent()) {
                 $txt = sprintf(_t("AdvertisementDecorator.ORUSE", 'Use %1$s from  <i>%2$s</i>.'), Config::inst()->get(Advertisement::class, "plural_name"), $parent->Title);
-                $fields->addFieldToTab($tabName, new CheckboxField("UseParentAdvertisements", DBField::create_field('HTMLText', $txt)));
+                $fields->addFieldToTab($tabName, CheckboxField::create("UseParentAdvertisements", DBField::create_field('HTMLText', $txt)));
             }
             $fields->addFieldToTab(
                 $tabName,
@@ -222,11 +221,7 @@ class AdvertisementDecorator extends Extension
             if (Folder::get()->count()) {
                 $fields->addFieldToTab(
                     $tabName,
-                    $treeDropdownField = new TreeDropdownField(
-                        'AdvertisementsFolderID',
-                        _t("AdvertisementDecorator.CREATENEWFROMFOLDER", "Create from folder"),
-                        Folder::class
-                    )
+                    $treeDropdownField = TreeDropdownField::create('AdvertisementsFolderID', _t("AdvertisementDecorator.CREATENEWFROMFOLDER", "Create from folder"), Folder::class)
                 );
                 $treeDropdownField->setDescription($txt);
             }
@@ -234,14 +229,10 @@ class AdvertisementDecorator extends Extension
             $styles = AdvertisementStyle::get();
             if ($styles->count()) {
                 $fields->addFieldToTab($tabName, $this->MyHeaderField("Style"));
-                $list = $styles->map("ID", "Title", $emptyString = _t("AdvertisementDecorator.SELECTSTYLE", "--select style--"), $sortByTitle = true);
+                $list = $styles->map("ID", "Title");
                 $fields->addFieldToTab(
                     $tabName,
-                    $selectStyleField = new DropdownField(
-                        "AdvertisementStyleID",
-                        _t("AdvertisementDecorator.STYLECREATED", "Select style"),
-                        $list
-                    )
+                    $selectStyleField = DropdownField::create("AdvertisementStyleID", _t("AdvertisementDecorator.STYLECREATED", "Select style"), $list)
                 );
                 $selectStyleField->setDescription(_t("AdvertisementDecorator.STYLECREATED_EXPLANATION", "Styles are created by your developer"));
             }
@@ -254,22 +245,22 @@ class AdvertisementDecorator extends Extension
                 Config::inst()->get(AdvertisementAdmin::class, "url_segment"),
                 Config::inst()->get(AdvertisementAdmin::class, "menu_title")
             );
-            $fields->addFieldToTab($tabName, new LiteralField("ManageAdvertisements", $txt));
+            $fields->addFieldToTab($tabName, LiteralField::create("ManageAdvertisements", $txt));
             $txt = sprintf(_t("AdvertisementDecorator.DELETE", 'Delete %1$s'), Config::inst()->get(Advertisement::class, "plural_name"));
             $fields->addFieldToTab($tabName, $this->MyHeaderField($txt));
-            $page = SiteTree::get()->byID($this->owner->ID);
+            $page = SiteTree::get()->byID($this->getOwner()->ID);
 
             $txtRemove = sprintf(_t("AdvertisementDecorator.REMOVE", 'Remove all %1$s from this page (%1$s will not be deleted but are not longer associated with this page)'), Config::inst()->get(Advertisement::class, "plural_name"));
             $txtConfirmRemove = sprintf(_t("AdvertisementDecorator.CONFIRMREMOVE", 'Are you sure you want to remove all %1$s from this page?'), Config::inst()->get(Advertisement::class, "plural_name"));
-            $removeallLink = 'advertisements/removealladvertisements/'.$this->owner->ID.'/';
-            $jquery = 'if(confirm(\''.$txtConfirmRemove.'\')) {jQuery(\'#removealladvertisements\').load(\''.$removeallLink.'\');} return false;';
-            $fields->addFieldToTab($tabName, new LiteralField("removealladvertisements", '<p class="message warning"><a href="'.$removeallLink.'" onclick="'.$jquery.'"  id="removealladvertisements"  class="ss-ui-button">'.$txtRemove.'</a></p>'));
+            $removeallLink = 'advertisements/removealladvertisements/'.$this->getOwner()->ID.'/';
+            $jquery = "if(confirm('".$txtConfirmRemove."')) {jQuery('#removealladvertisements').load('".$removeallLink."');} return false;";
+            $fields->addFieldToTab($tabName, LiteralField::create("removealladvertisements", '<p class="message warning"><a href="'.$removeallLink.'" onclick="'.$jquery.'"  id="removealladvertisements"  class="ss-ui-button">'.$txtRemove.'</a></p>'));
 
             $txtDelete = sprintf(_t("AdvertisementDecorator.DELETE", 'Delete all %1$s from this website (but not the images associated with them)'), Config::inst()->get(Advertisement::class, "plural_name"));
             $txtConfirmDelete = sprintf(_t("AdvertisementDecorator.CONFIRMDELETE", 'Are you sure you want to delete all %1$s - there is no UNDO?'), Config::inst()->get(Advertisement::class, "plural_name"));
-            $deleteallLink = 'advertisements/deletealladvertisements/'.$this->owner->ID.'/';
-            $jquery = 'if(confirm(\''.$txtConfirmDelete.'\')) {jQuery(\'#deletealladvertisements\').load(\''.$deleteallLink.'\');} return false;';
-            $fields->addFieldToTab($tabName, new LiteralField("deletealladvertisements", '<p class="message bad"><a href="'.$deleteallLink.'" onclick="'.$jquery.'"  id="deletealladvertisements" class="ss-ui-button">'.$txtDelete.'</a></p>'));
+            $deleteallLink = 'advertisements/deletealladvertisements/'.$this->getOwner()->ID.'/';
+            $jquery = "if(confirm('".$txtConfirmDelete."')) {jQuery('#deletealladvertisements').load('".$deleteallLink."');} return false;";
+            $fields->addFieldToTab($tabName, LiteralField::create("deletealladvertisements", '<p class="message bad"><a href="'.$deleteallLink.'" onclick="'.$jquery.'"  id="deletealladvertisements" class="ss-ui-button">'.$txtDelete.'</a></p>'));
         }
 
         return $fields;
@@ -286,24 +277,24 @@ class AdvertisementDecorator extends Extension
     {
         $code = preg_replace("/[^a-zA-Z0-9\s]/", "", $title);
         $code = str_replace(" ", "", $code);
-        return new LiteralField($code, "<h4 style='margin-top: 20px'>$title</h4>");
+        return LiteralField::create($code, "<h4 style='margin-top: 20px'>$title</h4>");
     }
 
     protected function MyHeaderFieldLarge($title)
     {
         $code = preg_replace("/[^a-zA-Z0-9\s]/", "", $title);
         $code = str_replace(" ", "", $code);
-        return new LiteralField($code, "<h2 style='margin-top: 40px'>$title</h2>");
+        return LiteralField::create($code, "<h2 style='margin-top: 40px'>$title</h2>");
     }
 
     public function AdvertisementSet($style = null)
     {
-        if ($this->classHasAdvertisements($this->owner->ClassName)) {
-            $browseSet = $this->owner->advertisementsToShow();
+        if ($this->classHasAdvertisements($this->getOwner()->ClassName)) {
+            $browseSet = $this->getOwner()->advertisementsToShow();
             if ($browseSet) {
                 $file = null;
-                if ($this->owner->AdvertisementStyleID) {
-                    $style = $this->owner->AdvertisementStyle();
+                if ($this->getOwner()->AdvertisementStyleID) {
+                    $style = $this->getOwner()->AdvertisementStyle();
                 }
                 if ($style) {
                     $file = $style->FileLocation;
@@ -318,12 +309,12 @@ class AdvertisementDecorator extends Extension
     public function advertisementParent()
     {
         $parent = null;
-        if ($this->owner->ParentID) {
-            $parent = SiteTree::get()->byID($this->owner->ParentID);
-        } elseif ($this->owner->URLSegment != "home") {
+        if ($this->getOwner()->ParentID) {
+            $parent = SiteTree::get()->byID($this->getOwner()->ParentID);
+        } elseif ($this->getOwner()->URLSegment != "home") {
             $parent = SiteTree::get()->where("URLSegment = 'home' AND \"ClassName\" <> 'RedirectorPage'")->First();
             if (!$parent) {
-                $parent = Page::get()->filter(array("URLSegment" => "home"))->First();
+                $parent = Page::get()->filter(["URLSegment" => "home"])->First();
             }
         }
         if ($parent) {
@@ -335,10 +326,10 @@ class AdvertisementDecorator extends Extension
 
     public function onBeforeWrite()
     {
-        $bt = defined('DB::USE_ANSI_SQL') ? "\"" : "`";
-        if ($this->classHasAdvertisements($this->owner->ClassName)) {
-            $objects = array(0 => 0);
-            $images = array(0 => 0);
+        $bt = defined('DB::USE_ANSI_SQL') ? '"' : "`";
+        if ($this->classHasAdvertisements($this->getOwner()->ClassName)) {
+            $objects = [0 => 0];
+            $images = [0 => 0];
             $dos1 = $this->advertisementsToShow();
             if ($dos1) {
                 foreach ($dos1 as $obj) {
@@ -359,37 +350,37 @@ class AdvertisementDecorator extends Extension
                 }
             }
             //check if a folder has been set and create objects
-            if ($this->owner->AdvertisementsFolderID) {
+            if ($this->getOwner()->AdvertisementsFolderID) {
                 $dos2 = Image::get()
-                    ->where("\"File\".\"ParentID\" = ".$this->owner->AdvertisementsFolderID." AND \"Advertisement\".\"AdvertisementImageID\" IS NULL ")
-                    ->leftJoin(Advertisement::class, "\"Advertisement\".\"AdvertisementImageID\" = \"File\".\"ID\" ");
+                    ->where('"File"."ParentID" = '.$this->getOwner()->AdvertisementsFolderID.' AND "Advertisement"."AdvertisementImageID" IS NULL ')
+                    ->leftJoin(Advertisement::class, '"Advertisement"."AdvertisementImageID" = "File"."ID" ');
                 if ($dos2->count()) {
-                    $advertisementsToAdd = array();
+                    $advertisementsToAdd = [];
                     foreach ($dos2 as $image) {
-                        $newAdvertisement = new Advertisement();
+                        $newAdvertisement = Advertisement::create();
                         $newAdvertisement->AdvertisementImageID = $image->ID;
                         $newAdvertisement->Title = $image->Title;
                         $newAdvertisement->AutoAdded = true;
                         $newAdvertisement->write();
                         $objects[$newAdvertisement->ID] = $newAdvertisement->ID;
                     }
-                    $this->owner->Advertisements()->addMany($objects);
+                    $this->getOwner()->Advertisements()->addMany($objects);
                 }
             }
-            if ($this->owner->AdvertisementStyleID) {
-                if (!AdvertisementStyle::get()->byID($this->owner->AdvertisementStyleID)) {
-                    $this->owner->AdvertisementStyleID = 0;
+            if ($this->getOwner()->AdvertisementStyleID) {
+                if (!AdvertisementStyle::get()->byID($this->getOwner()->AdvertisementStyleID)) {
+                    $this->getOwner()->AdvertisementStyleID = 0;
                 }
             }
             //remove advdertisements if parent is being used...
-            if ($this->owner->UseParentAdvertisements) {
+            if ($this->getOwner()->UseParentAdvertisements) {
                 if ($this->advertisementParent()) {
-                    $combos = $this->owner->Advertisements();
+                    $combos = $this->getOwner()->Advertisements();
                     if ($combos) {
                         $combos->removeAll();
                     }
                 } else {
-                    $this->owner->UseParentAdvertisements  = false;
+                    $this->getOwner()->UseParentAdvertisements  = false;
                 }
             }
         }
@@ -402,16 +393,16 @@ class AdvertisementDecorator extends Extension
      */
     public function advertisementsToShow()
     {
-        $array = array(0 => 0);
-        if ($this->owner->exists()) {
-            if ($this->owner->UseParentAdvertisements) {
-                $parent = $this->owner->advertisementParent();
+        $array = [0 => 0];
+        if ($this->getOwner()->exists()) {
+            if ($this->getOwner()->UseParentAdvertisements) {
+                $parent = $this->getOwner()->advertisementParent();
                 if ($parent) {
                     return $parent->advertisementsToShow();
                 }
             }
             //from page
-            $objects1 = $this->owner->Advertisements();
+            $objects1 = $this->getOwner()->Advertisements();
             if ($objects1->count()) {
                 $array += $objects1->map('ID', 'ID')->toArray();
             }
@@ -425,7 +416,7 @@ class AdvertisementDecorator extends Extension
                 }
             }
         }
-        return Advertisement::get()->filter(array('ID' => $array));
+        return Advertisement::get()->filter(['ID' => $array]);
     }
 
     /*

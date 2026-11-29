@@ -10,10 +10,10 @@ use SilverStripe\Control\Controller;
 
 class AdvertisementController extends Controller
 {
-    private static $allowed_actions = array(
+    private static $allowed_actions = [
         "removealladvertisements" => "ADMIN",
         "deletealladvertisements" => "ADMIN"
-    );
+    ];
 
     public function removealladvertisements($request)
     {
@@ -33,7 +33,7 @@ class AdvertisementController extends Controller
 
     public function deletealladvertisements($request)
     {
-        DB::query("DELETE FROM \"Advertisement\"");
+        DB::query('DELETE FROM "Advertisement"');
         return sprintf(
             _t("AdvertisementController.DELETEDALL", 'Deleted all %1$s from this website, please reload page to see results.'),
             Config::inst()->get(Advertisement::class, "plural_name")
