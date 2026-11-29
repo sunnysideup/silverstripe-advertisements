@@ -7,16 +7,20 @@ use SilverStripe\ORM\DB;
 use SilverStripe\Core\Config\Config;
 use Sunnysideup\Advertisements\Model\Advertisement;
 use SilverStripe\Control\Controller;
+use SilverStripe\Security\SecurityToken;
 
 class AdvertisementController extends Controller
 {
-    private static $allowed_actions = array(
+    private static $allowed_actions = [
         "removealladvertisements" => "ADMIN",
         "deletealladvertisements" => "ADMIN"
-    );
+    ];
 
     public function removealladvertisements($request)
     {
+        if (!SecurityToken::inst()->checkRequest($request)) {
+            return $this->httpError(400, 'Invalid security token');
+        }
         $id = intval($request->param("ID"))-0;
         $page = SiteTree::get()->byID($id);
         if (!$page) {
@@ -33,7 +37,10 @@ class AdvertisementController extends Controller
 
     public function deletealladvertisements($request)
     {
-        DB::query("DELETE FROM \"Advertisement\"");
+        if (!SecurityToken::inst()->checkRequest($request)) {
+            return $this->httpError(400, 'Invalid security token');
+        }
+        DB::query('DELETE FROM "Advertisement"');
         return sprintf(
             _t("AdvertisementController.DELETEDALL", 'Deleted all %1$s from this website, please reload page to see results.'),
             Config::inst()->get(Advertisement::class, "plural_name")
