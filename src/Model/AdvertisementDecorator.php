@@ -252,13 +252,13 @@ class AdvertisementDecorator extends Extension
 
             $txtRemove = sprintf(_t("AdvertisementDecorator.REMOVE", 'Remove all %1$s from this page (%1$s will not be deleted but are not longer associated with this page)'), Config::inst()->get(Advertisement::class, "plural_name"));
             $txtConfirmRemove = sprintf(_t("AdvertisementDecorator.CONFIRMREMOVE", 'Are you sure you want to remove all %1$s from this page?'), Config::inst()->get(Advertisement::class, "plural_name"));
-            $removeallLink = 'advertisements/removealladvertisements/'.$this->getOwner()->ID.'/';
+            $removeallLink = 'advertisements/removealladvertisements/'.$this->getOwner()->ID.'/?SecurityID='.\SilverStripe\Security\SecurityToken::inst()->getValue();
             $jquery = "if(confirm('".$txtConfirmRemove."')) {jQuery('#removealladvertisements').load('".$removeallLink."');} return false;";
             $fields->addFieldToTab($tabName, LiteralField::create("removealladvertisements", '<p class="message warning"><a href="'.$removeallLink.'" onclick="'.$jquery.'"  id="removealladvertisements"  class="ss-ui-button">'.$txtRemove.'</a></p>'));
 
             $txtDelete = sprintf(_t("AdvertisementDecorator.DELETE", 'Delete all %1$s from this website (but not the images associated with them)'), Config::inst()->get(Advertisement::class, "plural_name"));
             $txtConfirmDelete = sprintf(_t("AdvertisementDecorator.CONFIRMDELETE", 'Are you sure you want to delete all %1$s - there is no UNDO?'), Config::inst()->get(Advertisement::class, "plural_name"));
-            $deleteallLink = 'advertisements/deletealladvertisements/'.$this->getOwner()->ID.'/';
+            $deleteallLink = 'advertisements/deletealladvertisements/'.$this->getOwner()->ID.'/?SecurityID='.\SilverStripe\Security\SecurityToken::inst()->getValue();
             $jquery = "if(confirm('".$txtConfirmDelete."')) {jQuery('#deletealladvertisements').load('".$deleteallLink."');} return false;";
             $fields->addFieldToTab($tabName, LiteralField::create("deletealladvertisements", '<p class="message bad"><a href="'.$deleteallLink.'" onclick="'.$jquery.'"  id="deletealladvertisements" class="ss-ui-button">'.$txtDelete.'</a></p>'));
         }
