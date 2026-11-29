@@ -306,12 +306,12 @@ class Advertisement extends DataObject
         $inc = Config::inst()->get(AdvertisementDecorator::class, "page_classes_with_advertisements");
         $exc = Config::inst()->get(AdvertisementDecorator::class, "page_classes_without_advertisements");
         if (is_array($inc) && count($inc)) {
-            $string = 'return in_array($obj->class, array(\''.implode("','", $inc).'\'));';
+            $string = fn ($obj) => in_array($obj->class, $inc);
         } elseif (is_array($exc) && count($exc)) {
-            $string = 'return !in_array($obj->class, array(\''.implode("','", $exc).'\'));';
+            $string = fn ($obj) => !in_array($obj->class, $exc);
         }
         if (isset($string)) {
-            return create_function('$obj', $string);
+            return $string;
         } else {
             return false;
         }

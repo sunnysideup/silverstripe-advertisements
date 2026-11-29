@@ -31,7 +31,8 @@ use SilverStripe\Forms\CheckboxField;
 use SilverStripe\Forms\TreeDropdownField;
 use SilverStripe\Forms\DropdownField;
 use SilverStripe\CMS\Model\SiteTree;
-use SilverStripe\CMS\Model\SiteTreeExtension;
+
+use SilverStripe\Core\Extension;
 use SilverStripe\ORM\FieldType\DBField;
 
 /**
@@ -40,7 +41,7 @@ use SilverStripe\ORM\FieldType\DBField;
  *
  **/
 
-class AdvertisementDecorator extends SiteTreeExtension
+class AdvertisementDecorator extends Extension
 {
 
     /**
@@ -73,7 +74,7 @@ class AdvertisementDecorator extends SiteTreeExtension
             $file = "";
             $customJavascript = Config::inst()->get(AdvertisementDecorator::class, "use_custom_javascript");
             if ($customJavascript) {
-                $file = project()."/client/javascript/AdvertisementsExecutive.js";
+                $file = "app/client/javascript/AdvertisementsExecutive.js";
             } elseif ($alternativeFileLocation) {
                 $file = $alternativeFileLocation;
             }
@@ -334,7 +335,6 @@ class AdvertisementDecorator extends SiteTreeExtension
 
     public function onBeforeWrite()
     {
-        parent::onBeforeWrite();
         $bt = defined('DB::USE_ANSI_SQL') ? "\"" : "`";
         if ($this->classHasAdvertisements($this->owner->ClassName)) {
             $objects = array(0 => 0);

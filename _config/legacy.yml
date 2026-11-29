@@ -1,4 +1,5 @@
-SilverStripe\ORM\DatabaseAdmin:
+
+SilverStripe\Dev\Command\DbBuild:
   classname_value_remapping:
     AdvertisementStyle: Sunnysideup\Advertisements\Model\AdvertisementStyle
     Advertisement: Sunnysideup\Advertisements\Model\Advertisement
