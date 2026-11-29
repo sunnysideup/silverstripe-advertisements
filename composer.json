@@ -22,7 +22,7 @@
     }
   ],
   "require": {
-    "sunnysideup/dataobjectsorter": "5.x-dev",
+    "sunnysideup/dataobjectsorter": "dev-main",
     "silverstripe/recipe-cms": "^4.0 || ^5.0"
   },
   "extra": {
